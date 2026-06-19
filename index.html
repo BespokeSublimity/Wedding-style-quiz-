@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What kind of wedding is yours?</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Jost', sans-serif; font-weight: 300; background: #faf8f5; color: #2c2825; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+  .wrap { width: 100%; max-width: 680px; }
+  .header { text-align: center; margin-bottom: 3rem; }
+  .header-eyebrow { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #b09c84; margin-bottom: 1rem; }
+  .header h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; color: #2c2825; margin-bottom: 0.75rem; }
+  .header h1 em { font-style: italic; color: #8c6d52; }
+  .header-sub { font-size: 13px; color: #9a8878; letter-spacing: 0.04em; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 1.5rem auto; max-width: 200px; }
+  .divider-line { flex: 1; height: 1px; background: #d8cfc4; }
+  .divider-diamond { width: 6px; height: 6px; background: #b09c84; transform: rotate(45deg); flex-shrink: 0; }
+  .quiz-card { background: #fff; border: 1px solid #ede8e1; border-radius: 2px; padding: 2.5rem 2.5rem 2rem; }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; }
+  .progress-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #b09c84; }
+  .progress-dots { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ede8e1; transition: background 0.3s; }
+  .dot.active { background: #8c6d52; }
+  .dot.done { background: #c4ab91; }
+  .q-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 1.6rem); font-weight: 300; line-height: 1.4; color: #2c2825; margin-bottom: 2rem; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 2rem; }
+  .opt { background: #faf8f5; border: 1px solid #ede8e1; border-radius: 2px; padding: 1.1rem 1.1rem 1rem; cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s; position: relative; }
+  .opt:hover { border-color: #c4ab91; background: #f7f3ee; }
+  .opt.selected { border-color: #8c6d52; background: #f7f3ee; }
+  .opt.selected::after { content: ''; position: absolute; top: 10px; right: 10px; width: 6px; height: 6px; background: #8c6d52; border-radius: 50%; }
+  .opt-icon { font-size: 18px; margin-bottom: 8px; display: block; line-height: 1; }
+  .opt-label { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 400; color: #2c2825; display: block; margin-bottom: 3px; line-height: 1.3; }
+  .opt-sub { font-size: 11px; color: #9a8878; line-height: 1.5; display: block; letter-spacing: 0.02em; }
+  .nav-row { display: flex; justify-content: flex-end; }
+  .btn-next { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: #8c6d52; border: none; padding: 12px 28px; cursor: pointer; border-radius: 1px; transition: background 0.2s, opacity 0.2s; }
+  .btn-next:hover:not(:disabled) { background: #7a5d43; }
+  .btn-next:disabled { opacity: 0.35; cursor: default; }
+  .hidden { display: none !important; }
+  .result-header { text-align: center; margin-bottom: 2rem; }
+  .result-badge { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: #b09c84; background: #f7f3ee; border: 1px solid #ede8e1; padding: 5px 16px; display: inline-block; border-radius: 1px; margin-bottom: 1.25rem; }
+  .result-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 5vw, 2.4rem); font-weight: 300; color: #2c2825; margin-bottom: 0.4rem; line-height: 1.2; }
+  .result-title em { font-style: italic; color: #8c6d52; }
+  .result-tagline { font-size: 13px; color: #9a8878; letter-spacing: 0.05em; }
+  .result-body { border-top: 1px solid #ede8e1; padding-top: 1.75rem; margin-top: 1.75rem; }
+  .result-desc { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 300; line-height: 1.8; color: #4a3f35; margin-bottom: 1.75rem; }
+  .result-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem; }
+  .tag { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #8c6d52; border: 1px solid #d8cfc4; padding: 5px 14px; border-radius: 1px; }
+  .result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-ghost { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #8c6d52; background: transparent; border: 1px solid #d8cfc4; padding: 11px 24px; cursor: pointer; border-radius: 1px; transition: border-color 0.2s, background 0.2s; }
+  .btn-ghost:hover { border-color: #8c6d52; background: #f7f3ee; }
+  .btn-cta { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; background: #8c6d52; border: none; padding: 12px 24px; cursor: pointer; border-radius: 1px; transition: background 0.2s; }
+  .btn-cta:hover { background: #7a5d43; }
+  .lead-panel { margin-top: 2rem; border-top: 1px solid #ede8e1; padding-top: 2rem; }
+  .lead-eyebrow { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #b09c84; margin-bottom: 0.75rem; }
+  .lead-headline { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; color: #2c2825; line-height: 1.4; margin-bottom: 0.75rem; }
+  .lead-headline em { font-style: italic; color: #8c6d52; }
+  .lead-sub { font-size: 13px; color: #6b5c50; line-height: 1.7; margin-bottom: 1.5rem; }
+  .teaser-box { background: #f7f3ee; border: 1px solid #ede8e1; border-radius: 2px; padding: 1.25rem 1.5rem; margin-bottom: 1.75rem; }
+  .teaser-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #b09c84; margin-bottom: 0.6rem; }
+  .teaser-text { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 300; line-height: 1.75; color: #4a3f35; }
+  .teaser-blur-row { position: relative; margin-top: 0.5rem; }
+  .teaser-blur { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 300; line-height: 1.75; color: #4a3f35; filter: blur(4px); user-select: none; pointer-events: none; padding: 0.5rem 0; }
+  .teaser-blur-overlay { position: absolute; bottom: 0; left: 0; right: 0; height: 100%; background: linear-gradient(to bottom, transparent 0%, #f7f3ee 70%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+  .unlock-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #8c6d52; background: #fff; border: 1px solid #d8cfc4; padding: 4px 14px; border-radius: 999px; }
+  .cta-block { text-align: center; padding: 1.5rem 0 0.5rem; }
+  .cta-nudge { font-size: 12px; color: #9a8878; margin-bottom: 1rem; letter-spacing: 0.03em; }
+  .btn-guide { display: inline-block; font-family: 'Jost', sans-serif; font-weight: 300; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #fff; background: #8c6d52; border: none; padding: 14px 36px; cursor: pointer; border-radius: 1px; text-decoration: none; transition: background 0.2s; }
+  .btn-guide:hover { background: #7a5d43; }
+  @media (max-width: 480px) { .quiz-card { padding: 1.75rem 1.25rem 1.5rem; } .options-grid { grid-template-columns: 1fr; } .result-actions { flex-direction: column; } .btn-ghost, .btn-cta { text-align: center; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <p class="header-eyebrow">Wedding style quiz</p>
+    <h1>What kind of wedding<br>is <em>yours?</em></h1>
+    <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+    <p class="header-sub">5 questions &nbsp;·&nbsp; discover your wedding personality</p>
+  </div>
+  <div class="quiz-card">
+    <div id="quiz-section">
+      <div class="progress-row">
+        <span class="progress-label" id="q-num">Question 1 of 5</span>
+        <div class="progress-dots" id="dots"></div>
+      </div>
+      <p class="q-text" id="q-text"></p>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="nav-row">
+        <button class="btn-next" id="btn-next" disabled onclick="nextQ()">Continue</button>
+      </div>
+    </div>
+
+    <div id="result-section" class="hidden">
+      <div class="result-header">
+        <span class="result-badge">Your wedding style</span>
+        <h2 class="result-title" id="r-title"></h2>
+        <p class="result-tagline" id="r-tagline"></p>
+      </div>
+      <div class="result-body">
+        <p class="result-desc" id="r-desc"></p>
+        <div class="result-tags" id="r-tags"></div>
+        <div class="result-actions">
+          <button class="btn-ghost" onclick="restart()">Retake the quiz</button>
+          <button class="btn-cta" id="btn-tell-more" onclick="showLeadPanel()">Tell me more</button>
+        </div>
+
+        <div id="lead-panel" class="lead-panel hidden">
+          <p class="lead-eyebrow">Your personal guide</p>
+          <h3 class="lead-headline" id="lead-headline"></h3>
+          <p class="lead-sub" id="lead-sub"></p>
+          <div class="teaser-box">
+            <p class="teaser-label">A glimpse from your guide</p>
+            <p class="teaser-text" id="teaser-text"></p>
+            <div class="teaser-blur-row">
+              <p class="teaser-blur" id="teaser-blur"></p>
+              <div class="teaser-blur-overlay">
+                <span class="unlock-label">Unlock the full guide</span>
+              </div>
+            </div>
+          </div>
+          <div class="cta-block">
+            <p class="cta-nudge">Leave your email on the next page and we'll send the complete guide straight to your inbox.</p>
+            <a id="btn-guide" class="btn-guide" href="https://bespoke-sublimity.com/wedding-style-guide" target="_blank">Get my free guide</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var questions=[
+  {text:"Close your eyes. It's your wedding morning — what does the scene look like?",options:[{icon:"🌿",label:"Slow and still",sub:"Soft light, a quiet breakfast, the sound of birds",value:"intimate"},{icon:"✨",label:"Glamorous and alive",sub:"Champagne, a suite full of people, music already playing",value:"grand"},{icon:"🌊",label:"Somewhere unexpected",sub:"We woke up in a place we've never been before",value:"adventure"},{icon:"🕯️",label:"Every detail in place",sub:"Everything arranged exactly as we imagined it",value:"artistic"}]},
+  {text:"Who is in the room when you say your vows?",options:[{icon:"🤍",label:"Just us and a handful",sub:"Under 30 — the people we truly can't be without",value:"intimate"},{icon:"🥂",label:"Everyone we love",sub:"100 or more — the more the more beautiful",value:"grand"},{icon:"✈️",label:"Those who made the journey",sub:"A small crowd who travelled for us",value:"adventure"},{icon:"🎨",label:"Whoever fits our vision",sub:"The guest list follows the concept",value:"artistic"}]},
+  {text:"Which setting stirs something in you?",options:[{icon:"🏰",label:"A grand estate",sub:"Chandeliers, long corridors, stone floors",value:"grand"},{icon:"🌾",label:"Open countryside",sub:"Wildflowers, golden light, barefoot on grass",value:"intimate"},{icon:"🏔️",label:"A dramatic landscape",sub:"Cliffs, mountains, or a deserted beach",value:"adventure"},{icon:"🏚️",label:"A raw, unusual space",sub:"A warehouse, a gallery, somewhere no one expects",value:"artistic"}]},
+  {text:"The ceremony ends. What happens next?",options:[{icon:"🌹",label:"A long, unhurried dinner",sub:"Wine, conversation, candles burning low",value:"intimate"},{icon:"🎶",label:"The party begins",sub:"Live band, toasts, a dance floor that fills instantly",value:"grand"},{icon:"📸",label:"We disappear for photos",sub:"An hour alone in the landscape with our photographer",value:"adventure"},{icon:"🍾",label:"The reveal",sub:"Guests step into the reception and see the full vision",value:"artistic"}]},
+  {text:"The morning after — what do you hope you're still feeling?",options:[{icon:"😌",label:"Completely present",sub:"We were there for every single moment",value:"intimate"},{icon:"🤩",label:"On top of the world",sub:"It was everything and more",value:"grand"},{icon:"😮",label:"Disbelief",sub:"I can't believe we actually did that",value:"adventure"},{icon:"🥹",label:"Proud",sub:"It was perfectly, unmistakably us",value:"artistic"}]}
+];
+
+var profiles={
+  intimate:{
+    title:"The intimate <em>gathering</em>",
+    tagline:"Small, soulful and deeply present",
+    desc:"Your wedding isn't an event — it's a moment. You want to feel every heartbeat of it: the quiet vows, the long candlelit dinner, the conversations that drift into the early hours. A small group of people who truly matter, a setting that feels like home, and a day that moves slowly enough to actually be lived.",
+    tags:["Micro wedding","Elopement","Garden ceremony","Candlelit dinner","Wildflower aesthetic","Under 30 guests"],
+    leadHeadline:"Your <em>intimate gathering</em> guide is waiting",
+    leadSub:"Inside: the venues that feel like home, the boutique suppliers who specialise in small weddings, and the planning timeline that makes it all feel effortless.",
+    teaser:"The intimate wedding lives and dies by the venue. You're not looking for capacity — you're looking for feeling. A converted farmhouse, a walled garden, a private villa. The space should feel like somewhere you'd want to spend an evening even without a wedding in it.",
+    teaserBlur:"In terms of budget, intimate weddings often surprise couples — the per-head cost can be higher than expected, because the savings on guest count are reinvested into quality. Think long-stem candles, exceptional wine, a chef who sources locally. The vendors who excel at this style tend to be boutique and fully booked 12–18 months out..."
+  },
+  grand:{
+    title:"The grand <em>celebration</em>",
+    tagline:"Elegant, joyful and unforgettable at scale",
+    desc:"For you, a wedding is the grandest expression of love — and you want everyone there to witness it. A sweeping venue, a live band, an entrance that takes the breath away, and a dance floor that stays full until long past midnight. You believe that scale, done beautifully, is its own kind of intimacy.",
+    tags:["Ballroom wedding","Live band","Grand florals","Long reception","100+ guests","Black tie optional"],
+    leadHeadline:"Your <em>grand celebration</em> guide is waiting",
+    leadSub:"Inside: the venues built for scale, how to keep it personal with 150 guests, the vendors to book first, and the budget breakdown that actually makes sense.",
+    teaser:"The grand wedding has one rule above all others: the venue has to carry the weight. It needs to feel intentional at scale — a room that looks full of life at 150 guests, not just large. Hotel ballrooms are the obvious choice, but historic estates and purpose-built event spaces often offer more character for a similar investment.",
+    teaserBlur:"Lighting is the most underrated line in the budget of a grand wedding. A plain ballroom with poor lighting looks like a conference room. The same room with warm uplighting, pillar candles and a soft overhead wash looks like a film set. Many couples allocate 8–12% of their total budget to lighting alone — and almost none of them regret it..."
+  },
+  adventure:{
+    title:"The destination <em>escape</em>",
+    tagline:"Bold, cinematic and completely out of the ordinary",
+    desc:"You want a wedding that feels like the opening scene of a film. Whether it's a clifftop ceremony at sunset, a weekend gathering in the mountains, or eloping to a city you've always dreamed of, you're drawn to the dramatic and the unexpected. The guests who make the journey will never forget it.",
+    tags:["Destination wedding","Elopement abroad","Outdoor ceremony","Epic photography","Weekend retreat","Intimate group"],
+    leadHeadline:"Your <em>destination escape</em> guide is waiting",
+    leadSub:"Inside: how to pull it off without the logistical nightmare, legal requirements by country, finding the right local team, and what guests actually need from you.",
+    teaser:"The single most important decision in a destination wedding isn't the location — it's the local planner. You will be organising across time zones, in a language that may not be yours, with suppliers you've never met in person. A trusted local coordinator isn't a luxury at this scale. It's the whole foundation.",
+    teaserBlur:"On legal requirements: most countries require a civil ceremony on home soil if you want your marriage to be legally recognised there. Many destination couples choose to do a quiet legal ceremony at home a week before, and treat the destination event as the true celebration — which removes enormous amounts of paperwork stress. The countries currently easiest for foreign nationals to marry in are..."
+  },
+  artistic:{
+    title:"The creative <em>vision</em>",
+    tagline:"Intentional, original and entirely you",
+    desc:"Your wedding is a creative act. You have a palette, a mood, a story — and every detail will serve it. From the invitation to the last flower on the last table, nothing is accidental. Guests will walk in and know immediately that this could only have been yours. That is the whole point.",
+    tags:["Non-traditional venue","Custom aesthetic","Strong visual identity","Unexpected palette","Bespoke details","Concept-driven"],
+    leadHeadline:"Your <em>creative vision</em> guide is waiting",
+    leadSub:"Inside: how to build a coherent visual world, find suppliers who can work to a real brief, choose a non-traditional venue without the hidden costs, and make every detail count.",
+    teaser:"The creative wedding requires a different kind of supplier conversation. Instead of asking 'what packages do you offer', you're asking 'can you work to a brief'. Not every florist, photographer or caterer is suited to this — and working with the wrong ones will produce something generic regardless of budget.",
+    teaserBlur:"On non-traditional venues: the ones that photograph beautifully often come with the least infrastructure. A raw warehouse or private estate may have no catering kitchen, no power supply for a band, no dressing rooms, and no on-site coordinator. The hire fee can look affordable until you add the cost of bringing everything in. A full checklist of what to ask before signing any venue contract is in the guide..."
+  }
+};
+
+var current=0,answers=[],selected=null,currentProfile=null;
+
+function buildDots(){var el=document.getElementById('dots');el.innerHTML='';for(var i=0;i<questions.length;i++){var d=document.createElement('span');d.className='dot'+(i<current?' done':i===current?' active':'');el.appendChild(d);}}
+
+function renderQ(){var q=questions[current];document.getElementById('q-num').textContent='Question '+(current+1)+' of '+questions.length;document.getElementById('q-text').textContent=q.text;buildDots();var grid=document.getElementById('options-grid');grid.innerHTML='';selected=null;document.getElementById('btn-next').disabled=true;document.getElementById('btn-next').textContent=current===questions.length-1?'See my result':'Continue';q.options.forEach(function(opt){var btn=document.createElement('button');btn.className='opt';btn.innerHTML='<span class="opt-icon">'+opt.icon+'</span><span class="opt-label">'+opt.label+'</span><span class="opt-sub">'+opt.sub+'</span>';btn.onclick=function(){document.querySelectorAll('.opt').forEach(function(b){b.classList.remove('selected');});btn.classList.add('selected');selected=opt.value;document.getElementById('btn-next').disabled=false;};grid.appendChild(btn);});}
+
+function nextQ(){if(!selected)return;answers.push(selected);if(current<questions.length-1){current++;renderQ();}else{showResult();}}
+
+function showResult(){var counts={};answers.forEach(function(a){counts[a]=(counts[a]||0)+1;});var winner=Object.entries(counts).sort(function(a,b){return b[1]-a[1];})[0][0];currentProfile=profiles[winner];var p=currentProfile;document.getElementById('r-title').innerHTML=p.title;document.getElementById('r-tagline').textContent=p.tagline;document.getElementById('r-desc').textContent=p.desc;var tagsEl=document.getElementById('r-tags');tagsEl.innerHTML=p.tags.map(function(t){return'<span class="tag">'+t+'</span>';}).join('');document.getElementById('quiz-section').classList.add('hidden');document.getElementById('result-section').classList.remove('hidden');}
+
+function showLeadPanel(){var p=currentProfile;document.getElementById('lead-headline').innerHTML=p.leadHeadline;document.getElementById('lead-sub').textContent=p.leadSub;document.getElementById('teaser-text').textContent=p.teaser;document.getElementById('teaser-blur').textContent=p.teaserBlur;document.getElementById('lead-panel').classList.remove('hidden');document.getElementById('btn-tell-more').classList.add('hidden');document.getElementById('lead-panel').scrollIntoView({behavior:'smooth',block:'start'});}
+
+function restart(){current=0;answers=[];selected=null;currentProfile=null;document.getElementById('quiz-section').classList.remove('hidden');document.getElementById('result-section').classList.add('hidden');document.getElementById('lead-panel').classList.add('hidden');document.getElementById('btn-tell-more').classList.remove('hidden');document.getElementById('btn-next').textContent='Continue';renderQ();}
+
+renderQ();
+</script>
+</body>
+</html>
